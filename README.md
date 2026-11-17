@@ -26,3 +26,10 @@ que edita uno le aparece al otro.
    usen "Agregar a pantalla de inicio".
 
 Para cambiar el código, edita `APP_PIN` y vuelve a desplegar.
+
+## ENFOKATE
+
+`enfokate/index.html` es una app aparte de finanzas personales (HTML/CSS/JS, sin build):
+movimientos con categorización automática, presupuestos por categoría, cobros fijos,
+importación de cartola CSV y el informe del "Agente K". Los datos se guardan solo en
+el dispositivo (localStorage). Queda publicada en `https://<proyecto>.vercel.app/enfokate/`.
