@@ -54,6 +54,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .spaces.single { justify-content: flex-end; background: transparent; border-color: transparent; }
 .icon-btn { border: 1px solid var(--line); background: var(--surface); width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .icon-btn svg { width: 20px; height: 20px; }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--good); }
+.sync-dot.saving, .sync-dot.loading { background: var(--warn); }
+.sync-dot.error { background: var(--bad); }
 .main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-inset-bottom, 0px) + 110px); display: grid; gap: 14px; }
 .main h1 { font-weight: 800; font-size: 26px; margin: 4px 0 0; letter-spacing: -.02em; }
 .sub { color: var(--muted); font-size: 13px; margin: 0; }

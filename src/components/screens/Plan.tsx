@@ -1,13 +1,75 @@
 'use client';
 
+import { useState } from 'react';
 import { planTotal, summarize, TEMPLATES } from '@/domain/budget';
 import { fmt } from '@/domain/money';
+import type { Member } from '@/domain/types';
+import { createInvite, INVITE_PARAM } from '@/sync/cloud';
 import { useStore } from '@/state/store';
 import type { ScreenProps } from '../LukaApp';
-import { Avatar, CatIcon, MoneyInput } from '../ui';
+import { Avatar, CatIcon, MoneyInput, Sheet } from '../ui';
+
+/** Campo de nombre que solo guarda cuando no está vacío, para no enviar nombres en blanco. */
+function NameInput({ value, onCommit, label }: { value: string; onCommit: (v: string) => void; label: string }) {
+  const [draft, setDraft] = useState(value);
+  const [last, setLast] = useState(value);
+  if (value !== last) {
+    setLast(value);
+    setDraft(value);
+  }
+  return (
+    <input className="input" value={draft} aria-label={label} style={{ padding: '8px 10px' }} maxLength={60}
+      onChange={(e) => { setDraft(e.target.value); if (e.target.value.trim()) onCommit(e.target.value.trim()); }}
+      onBlur={() => { if (!draft.trim()) setDraft(value); }} />
+  );
+}
+
+function InviteSheet({ spaceId, member, onClose }: { spaceId: string; member: Member; onClose: () => void }) {
+  const [link, setLink] = useState('');
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function generate() {
+    setBusy(true);
+    setError('');
+    try {
+      const code = await createInvite(spaceId, member.id);
+      setLink(`${window.location.origin}/?${INVITE_PARAM}=${code}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo crear la invitación.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  const message = `Te invito a Luka para que llevemos juntos las cuentas: ${link}`;
+
+  return (
+    <Sheet onClose={onClose} label={`Invitar a ${member.name}`}>
+      <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Invitar a {member.name}</h2>
+      <p className="sub">Cuando {member.name} abra el enlace y cree su cuenta, verá los mismos datos de este espacio y podrá registrar gastos. El enlace dura 7 días y sirve una sola vez.</p>
+      {!link ? (
+        <button className="btn" type="button" onClick={generate} disabled={busy}>{busy ? 'Creando…' : 'Crear enlace de invitación'}</button>
+      ) : (
+        <>
+          <input className="input" readOnly value={link} aria-label="Enlace de invitación" onFocus={(e) => e.target.select()} />
+          <div className="row2">
+            <button className="btn soft" type="button" onClick={async () => {
+              try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setError('No se pudo copiar. Selecciona el enlace y cópialo a mano.'); }
+            }}>{copied ? 'Copiado' : 'Copiar enlace'}</button>
+            <a className="btn" style={{ textAlign: 'center', textDecoration: 'none' }} href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Enviar por WhatsApp</a>
+          </div>
+        </>
+      )}
+      {error && <p className="err" role="alert">{error}</p>}
+      <button className="btn soft" type="button" onClick={onClose}>Cerrar</button>
+    </Sheet>
+  );
+}
 
 export default function Plan({ month }: ScreenProps) {
-  const { space, update } = useStore();
+  const { space, update, mode } = useStore();
+  const [inviting, setInviting] = useState<Member | null>(null);
   if (!space) return null;
   const s = summarize(space, month);
   const total = planTotal(space.plan.buckets);
@@ -23,8 +85,13 @@ export default function Plan({ month }: ScreenProps) {
           {space.members.map((m, i) => (
             <div key={m.id} className="item">
               <Avatar name={m.name} index={i} />
-              <input className="input" value={m.name} aria-label={`Nombre de ${m.name}`}
-                onChange={(e) => update((sp) => { sp.members[i].name = e.target.value; })} style={{ padding: '8px 10px' }} />
+              <div style={{ display: 'grid', gap: 4, minWidth: 0 }}>
+                <NameInput value={m.name} label={`Nombre de ${m.name}`} onCommit={(v) => update((sp) => { sp.members[i].name = v; })} />
+                {mode.kind === 'cloud' && i > 0 && (
+                  m.userId ? <span className="pill ok" style={{ justifySelf: 'start' }}>Conectado</span>
+                    : <button type="button" className="linkbtn" style={{ padding: 0 }} onClick={() => setInviting(m)}>Invitar a {m.name}</button>
+                )}
+              </div>
               <MoneyInput value={m.income} aria-label={`Sueldo de ${m.name}`} style={{ width: 130, padding: '8px 10px', textAlign: 'right' }}
                 onChange={(n) => update((sp) => { sp.members[i].income = n; })} placeholder="$0" />
             </div>
@@ -67,6 +134,7 @@ export default function Plan({ month }: ScreenProps) {
           {total === 100 ? 'Suma 100%. Listo.' : `Suma ${total}%. Ajusta los porcentajes para llegar a 100%.`}
         </span>
       </section>
+      {inviting && <InviteSheet spaceId={space.id} member={inviting} onClose={() => setInviting(null)} />}
     </>
   );
 }

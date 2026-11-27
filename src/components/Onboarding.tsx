@@ -47,7 +47,7 @@ export function OthersForm({ kind, others, setOthers }: { kind: SpaceKind; other
 }
 
 export default function Onboarding() {
-  const { dispatch } = useStore();
+  const { dispatch, mode } = useStore();
   const [step, setStep] = useState<1 | 2>(1);
   const [kinds, setKinds] = useState<SpaceKind[]>(['pareja']);
   const [me, setMe] = useState<Person>({ name: '', income: 0 });
@@ -80,10 +80,12 @@ export default function Onboarding() {
           {SPACE_ORDER.map((k) => <KindOption key={k} kind={k} checked={kinds.includes(k)} onChange={(v) => toggle(k, v)} />)}
           <div className="foot">
             <button className="btn" type="button" disabled={!kinds.length} onClick={() => setStep(2)}>Continuar</button>
-            <button className="linkbtn" type="button" style={{ justifySelf: 'center' }} disabled={!kinds.length}
-              onClick={() => dispatch({ type: 'onboard', spaces: demoSpaces(kinds), isDemo: true })}>
-              Ver Luka con datos de ejemplo
-            </button>
+            {mode.kind === 'local' && (
+              <button className="linkbtn" type="button" style={{ justifySelf: 'center' }} disabled={!kinds.length}
+                onClick={() => dispatch({ type: 'onboard', spaces: demoSpaces(kinds), isDemo: true })}>
+                Ver Luka con datos de ejemplo
+              </button>
+            )}
           </div>
         </>
       ) : (

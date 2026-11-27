@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { compareList, findProduct, price, PRODUCTS, STORES } from '@/domain/grocery';
 import { insights, monthlyForGoal, noDeliveryProgress, roundUpPending } from '@/domain/insights';
 import { fmt, monthLabel, newId, shiftMonth } from '@/domain/money';
-import { useStore } from '@/state/store';
+import { myMember, useStore } from '@/state/store';
 import type { ScreenProps } from '../LukaApp';
 import { CatIcon, MoneyInput, useToast } from '../ui';
 
@@ -154,7 +154,7 @@ function Goals({ currentMonth }: { currentMonth: string }) {
 }
 
 function Grocery({ back, today }: ScreenProps & { back: () => void }) {
-  const { space, update } = useStore();
+  const { space, update, mode } = useStore();
   const toast = useToast();
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
@@ -181,7 +181,7 @@ function Grocery({ back, today }: ScreenProps & { back: () => void }) {
             <button className="btn sm" type="button" style={{ justifySelf: 'start' }} onClick={() => {
               const i = cmp.cheapest.index;
               const total = list.reduce((sum, it) => sum + price(it.key, i) * it.qty, 0);
-              update((s) => { s.transactions.unshift({ id: newId(), date: today, title: `Compra en ${STORES[i].name}`, category: 'super', amount: total, paidBy: s.members[0].id, source: 'grocery' }); });
+              update((s) => { s.transactions.unshift({ id: newId(), date: today, title: `Compra en ${STORES[i].name}`, category: 'super', amount: total, paidBy: myMember(space, mode).id, source: 'grocery' }); });
               toast(`Compra de ${fmt(total)} registrada`);
             }}>Registrar compra en {cmp.cheapest.store}</button>
           </section>

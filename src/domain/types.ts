@@ -10,6 +10,8 @@ export interface Member {
   name: string;
   /** Sueldo o aporte mensual, en pesos. */
   income: number;
+  /** Cuenta vinculada, si la persona ya entró a Luka (solo con sincronización). */
+  userId?: string | null;
 }
 
 export interface Transaction {

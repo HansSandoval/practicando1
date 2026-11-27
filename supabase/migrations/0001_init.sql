@@ -158,3 +158,8 @@ end;
 $$;
 revoke all on function public.accept_invitation(text) from public;
 grant execute on function public.accept_invitation(text) to authenticated;
+
+-- Tiempo real: avisa a la app cuando otra persona del espacio cambia algo.
+alter publication supabase_realtime add table
+  public.spaces, public.space_members, public.fixed_expenses, public.fixed_payments,
+  public.transactions, public.transfers, public.goals, public.shopping_items;

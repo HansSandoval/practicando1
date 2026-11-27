@@ -5,7 +5,7 @@ import { CATEGORIES } from '@/domain/budget';
 import { newSpace, SPACE_LABEL, SPACE_ORDER } from '@/domain/factory';
 import { dateKey, fmt, monthKey, newId } from '@/domain/money';
 import type { Category, Member, SpaceKind } from '@/domain/types';
-import { useStore } from '@/state/store';
+import { myMember, useStore } from '@/state/store';
 import Onboarding, { KindOption, OthersForm } from './Onboarding';
 import Expenses from './screens/Expenses';
 import Home from './screens/Home';
@@ -24,18 +24,32 @@ export interface ScreenProps {
   go: (t: Tab) => void;
 }
 
-export default function LukaApp() {
-  const { state } = useStore();
+export default function LukaApp({ onSignOut }: { onSignOut: () => void }) {
+  const { state, mode, sync, syncError, refresh } = useStore();
+  if (mode.kind === 'cloud' && sync === 'loading') return <div className="empty" style={{ paddingTop: 80 }}>Cargando tus datos…</div>;
+  if (mode.kind === 'cloud' && sync === 'error' && !state.spaces.length) {
+    return (
+      <main className="onb">
+        <div className="brand">luka<i>.</i></div>
+        <h1>No pudimos cargar tus datos</h1>
+        <p className="sub">{syncError || 'Revisa tu conexión a internet.'}</p>
+        <button className="btn" type="button" onClick={refresh}>Reintentar</button>
+        <button className="linkbtn" type="button" style={{ justifySelf: 'center' }} onClick={onSignOut}>Cerrar sesión</button>
+      </main>
+    );
+  }
   if (!state.onboarded || !state.spaces.length) return <Onboarding />;
   return (
     <ToastProvider>
-      <Shell />
+      <Shell onSignOut={onSignOut} />
     </ToastProvider>
   );
 }
 
-function Shell() {
-  const { state, space, dispatch } = useStore();
+const SYNC_LABEL = { loading: 'Cargando…', saving: 'Guardando…', saved: 'Guardado', error: 'Sin guardar' } as const;
+
+function Shell({ onSignOut }: { onSignOut: () => void }) {
+  const { state, space, dispatch, mode, sync } = useStore();
   const toast = useToast();
   const now = new Date();
   const currentMonth = monthKey(now);
@@ -72,6 +86,7 @@ function Shell() {
         <button type="button" className="icon-btn" aria-label="Ajustes" title="Ajustes" onClick={() => setSheet('settings')}>
           <Icon name="gear" />
         </button>
+        {mode.kind === 'cloud' && <span className={`sync-dot ${sync}`} role="status" title={SYNC_LABEL[sync]} aria-label={SYNC_LABEL[sync]} />}
       </header>
 
       <main className="main">
@@ -100,17 +115,17 @@ function Shell() {
 
       {sheet === 'add' && <QuickAdd onClose={() => setSheet(null)} onImport={() => { setSheet(null); go('importar'); }} onSaved={(a) => { setSheet(null); setMonth(currentMonth); toast(`Gasto de ${fmt(a)} guardado`); }} />}
       {sheet === 'space' && <AddSpace kinds={missing} onClose={() => setSheet(null)} onDone={(k) => { setSheet(null); go('inicio'); toast(`Espacio ${SPACE_LABEL[k]} creado`); }} />}
-      {sheet === 'settings' && <Settings onClose={() => setSheet(null)} />}
+      {sheet === 'settings' && <Settings onClose={() => setSheet(null)} onSignOut={onSignOut} />}
     </div>
   );
 }
 
 function QuickAdd({ onClose, onImport, onSaved }: { onClose: () => void; onImport: () => void; onSaved: (amount: number) => void }) {
-  const { space, update } = useStore();
+  const { space, update, mode } = useStore();
   const [amount, setAmount] = useState(0);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<Category>('super');
-  const [paidBy, setPaidBy] = useState(space!.members[0].id);
+  const [paidBy, setPaidBy] = useState(myMember(space!, mode).id);
   const [error, setError] = useState('');
 
   function save(e: React.FormEvent) {
@@ -152,11 +167,11 @@ function QuickAdd({ onClose, onImport, onSaved }: { onClose: () => void; onImpor
 }
 
 function AddSpace({ kinds, onClose, onDone }: { kinds: SpaceKind[]; onClose: () => void; onDone: (k: SpaceKind) => void }) {
-  const { state, dispatch } = useStore();
+  const { state, space, dispatch, mode } = useStore();
   const [kind, setKind] = useState<SpaceKind>(kinds[0]);
   const [others, setOthers] = useState<Omit<Member, 'id'>[]>([{ name: '', income: 0 }]);
   const [error, setError] = useState('');
-  const me = state.spaces[0].members[0];
+  const me = myMember(space ?? state.spaces[0], mode);
 
   function create() {
     const named = others.filter((p) => p.name.trim()).map((p) => ({ ...p, name: p.name.trim() }));
@@ -177,24 +192,39 @@ function AddSpace({ kinds, onClose, onDone }: { kinds: SpaceKind[]; onClose: () 
   );
 }
 
-function Settings({ onClose }: { onClose: () => void }) {
-  const { dispatch } = useStore();
+function Settings({ onClose, onSignOut }: { onClose: () => void; onSignOut: () => void }) {
+  const { dispatch, mode, sync, syncError } = useStore();
   const [confirm, setConfirm] = useState(false);
   return (
     <Sheet onClose={onClose} label="Ajustes">
       <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Ajustes</h2>
-      <p className="sub">Por ahora tus datos se guardan solo en este navegador. Las cuentas para sincronizar entre dispositivos llegan en la próxima versión.</p>
-      {confirm ? (
-        <div className="card">
-          <b>¿Borrar todos los datos de este dispositivo?</b>
-          <p className="sub">Se eliminan espacios, gastos y metas. No se puede deshacer.</p>
-          <div className="row2">
-            <button className="btn soft" type="button" onClick={() => setConfirm(false)}>Cancelar</button>
-            <button className="btn danger" type="button" onClick={() => dispatch({ type: 'reset' })}>Sí, borrar</button>
+      {mode.kind === 'cloud' ? (
+        <>
+          <div className="card">
+            <span className="field-label">Tu cuenta</span>
+            <b>{mode.email}</b>
+            <span className="sub">{sync === 'error' ? `No se pudo guardar: ${syncError}` : 'Tus datos se guardan en la nube y se sincronizan con tu pareja o tu casa.'}</span>
           </div>
-        </div>
+          <p className="sub">Para invitar a alguien a un espacio compartido, ve a Plan y toca “Invitar” junto a su nombre.</p>
+          <button className="btn soft" type="button" onClick={onSignOut}>Cerrar sesión</button>
+        </>
       ) : (
-        <button className="btn danger" type="button" onClick={() => setConfirm(true)}>Borrar mis datos</button>
+        <>
+          <p className="sub">Estás usando Luka sin cuenta: los datos quedan solo en este navegador. Crea una cuenta para sincronizarlos entre dispositivos y con otras personas. Lo que ya ingresaste se sube automáticamente.</p>
+          <button className="btn" type="button" onClick={onSignOut}>Crear cuenta o entrar</button>
+          {confirm ? (
+            <div className="card">
+              <b>¿Borrar todos los datos de este dispositivo?</b>
+              <p className="sub">Se eliminan espacios, gastos y metas. No se puede deshacer.</p>
+              <div className="row2">
+                <button className="btn soft" type="button" onClick={() => setConfirm(false)}>Cancelar</button>
+                <button className="btn danger" type="button" onClick={() => dispatch({ type: 'reset' })}>Sí, borrar</button>
+              </div>
+            </div>
+          ) : (
+            <button className="btn danger" type="button" onClick={() => setConfirm(true)}>Borrar mis datos</button>
+          )}
+        </>
       )}
       <button className="btn soft" type="button" onClick={onClose}>Cerrar</button>
     </Sheet>

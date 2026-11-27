@@ -2,12 +2,12 @@
 
 import { balances, fixedAmountFor, isPaid, settleUp, summarize } from '@/domain/budget';
 import { fmt, monthLabel, newId } from '@/domain/money';
-import { useStore } from '@/state/store';
+import { myMember, useStore } from '@/state/store';
 import type { ScreenProps } from '../LukaApp';
 import { Avatar, BUCKET_COLORS, CatIcon, Donut, MonthNav, useToast } from '../ui';
 
 export default function Home({ month, setMonth, currentMonth, today, go }: ScreenProps) {
-  const { space, update } = useStore();
+  const { space, update, mode } = useStore();
   const toast = useToast();
   if (!space) return null;
   const s = summarize(space, month);
@@ -18,7 +18,7 @@ export default function Home({ month, setMonth, currentMonth, today, go }: Scree
   const name = (id: string) => space.members.find((m) => m.id === id)?.name ?? '';
   const todayDay = Number(today.slice(8));
   const pending = space.fixed.filter((f) => !isPaid(f, month)).sort((a, b) => a.dueDay - b.dueDay);
-  const greeting = solo ? `Hola, ${space.members[0].name}` : new Intl.ListFormat('es', { type: 'conjunction' }).format(space.members.map((m) => m.name));
+  const greeting = solo ? `Hola, ${myMember(space, mode).name}` : new Intl.ListFormat('es', { type: 'conjunction' }).format(space.members.map((m) => m.name));
   const noIncome = s.income === 0;
 
   function settle() {

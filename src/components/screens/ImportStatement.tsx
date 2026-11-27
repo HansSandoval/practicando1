@@ -5,7 +5,7 @@ import { CATEGORIES } from '@/domain/budget';
 import { parseCSV, rowsToExpenses, type ImportedRow } from '@/domain/importer';
 import { fmt, newId } from '@/domain/money';
 import type { Category } from '@/domain/types';
-import { useStore } from '@/state/store';
+import { myMember, useStore } from '@/state/store';
 import type { ScreenProps } from '../LukaApp';
 import { Icon, useToast } from '../ui';
 
@@ -46,12 +46,12 @@ async function readTable(file: File): Promise<unknown[][]> {
 }
 
 export default function ImportStatement({ month, go, setMonth, currentMonth }: ScreenProps) {
-  const { space, update } = useStore();
+  const { space, update, mode } = useStore();
   const toast = useToast();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
-  const [paidBy, setPaidBy] = useState(space?.members[0].id ?? '');
+  const [paidBy, setPaidBy] = useState(space ? myMember(space, mode).id : '');
   if (!space) return null;
 
   async function handle(file: File) {
