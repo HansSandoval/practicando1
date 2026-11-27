@@ -57,7 +57,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
 @media (max-width: 880px) { .phone-wrap { position: static; } }
 .phone {
   background: var(--bg); border-radius: 34px; border: 1px solid var(--line); box-shadow: var(--shadow);
-  height: min(820px, calc(100vh - 80px)); min-height: 640px; display: flex; flex-direction: column; overflow: hidden; position: relative;
+  height: min(820px, calc(100vh - 80px)); min-height: 640px; display: flex; flex-direction: column; overflow: hidden; overflow: clip; position: relative;
   --space: var(--sp-pareja); --space-deep: var(--sp-pareja-deep);
 }
 .phone[data-space="personal"] { --space: var(--sp-personal); --space-deep: var(--sp-personal-deep); }
@@ -171,6 +171,33 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
 .stat { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; }
 .stat .dot { width: 8px; height: 8px; border-radius: 50%; }
 
+/* Ahorra: recomendaciones, súper y retos */
+.tip { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: start; }
+.tip p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.tip b { font-size: 14px; }
+.tip .act { margin-top: 8px; }
+.entry { display: grid; grid-template-columns: 38px minmax(0, 1fr) 20px; gap: 12px; align-items: center; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; padding: 16px; }
+.entry small { display: block; color: var(--muted); font-size: 13px; }
+.entry b { font-size: 15px; }
+.add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.qty { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 10px; }
+.qty button { border: 0; background: transparent; width: 32px; height: 32px; font-weight: 800; font-size: 16px; }
+.qty span { min-width: 18px; text-align: center; font-weight: 800; font-size: 13px; }
+.li { display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.li:first-child { border-top: 0; }
+.li .x { border: 0; background: transparent; color: var(--muted); font-size: 18px; width: 28px; height: 28px; }
+.store { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.store:first-of-type { border-top: 0; }
+.store b { font-size: 14px; }
+.store .bar { grid-column: 1 / -1; height: 8px; }
+.store.best .bar span { background: var(--good); }
+.store:not(.best) .bar span { background: var(--muted); opacity: .45; }
+.best-box { background: color-mix(in srgb, var(--good) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--good) 35%, transparent); }
+.best-box .big2 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; color: var(--good); }
+.challenge { display: grid; gap: 8px; }
+.challenge .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.challenge p { margin: 0; font-size: 13px; color: var(--muted); }
+
 /* Barra inferior */
 .tabs { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 8px 8px 14px; }
 .tabs button { border: 0; background: transparent; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; min-height: 44px; }
@@ -258,7 +285,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
         <button type="button" data-tab="movs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Gastos</button>
         <button type="button" class="fab" id="fab" aria-label="Registrar gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.2"/></svg>Plan</button>
-        <button type="button" data-tab="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Metas</button>
+        <button type="button" data-tab="ahorra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z"/></svg>Ahorra</button>
       </nav>
 
       <div class="sheet-bg" id="sheet-bg"></div>
@@ -280,7 +307,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
 
   <article class="spec">
     <header>
-      <div class="eyebrow">Paso 2 · MVP, versión 2</div>
+      <div class="eyebrow">Paso 2 · MVP, versión 3</div>
       <h1>Luka ordena la plata de <em>quien tú elijas</em>.</h1>
       <p class="lead">Al entrar eliges si la usas solo, en pareja, con tu casa o en varias a la vez. Subes la cartola del banco o un Excel y Luka clasifica cada gasto. La pantalla principal te dice una sola cosa: cuánto te queda este mes.</p>
     </header>
@@ -295,8 +322,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
         <li><div><b>Gastos fijos con recordatorio.</b> <span>Se repiten cada mes y avisan antes de vencer.</span></div></li>
         <li><div><b>Plan de reparto.</b> <span>20/20/60, 50/30/20 o uno propio, con el detalle por persona.</span></div></li>
         <li><div><b>Reparto justo y saldos.</b> <span>Gastos compartidos según lo que gana cada uno, y quién le debe a quién.</span></div></li>
+        <li class="new"><div><b>Recomendaciones para ti.</b> <span>Avisa cuando un gasto sube, detecta suscripciones, proyecta cómo terminas el mes y sugiere cuánto bajar para llegar antes a tus metas.</span> <span class="tag">Nuevo</span></div></li>
+        <li class="new"><div><b>Comparador de supermercados.</b> <span>Armas tu lista de compras y Luka te dice en qué súper sale más barata, cuánto ahorras y qué pasa si divides la compra en dos.</span> <span class="tag">Nuevo</span></div></li>
+        <li class="new"><div><b>Retos de ahorro.</b> <span>Una semana sin delivery, redondear cada gasto a la luca y mandar la diferencia a una meta.</span> <span class="tag">Nuevo</span></div></li>
         <li><div><b>Metas de ahorro e historial acumulado.</b></div></li>
       </ul>
+      <p class="note">Precios del comparador: no hay una API pública de los supermercados chilenos. Para la versión real hay tres caminos: leer los precios publicados en sus sitios web (revisando sus términos de uso), llegar a acuerdos de datos, o usar los precios de las boletas y cartolas que suben los usuarios. Ya existe al menos un comparador en Chile (Carriapp); la diferencia de Luka es que el ahorro va directo a tu presupuesto y a tus metas.</p>
       <p class="note">Pruébalo en el teléfono: en "Gastos" toca "Importar cartola o Excel" y usa la cartola de ejemplo, o sube tu propio Excel o CSV. El archivo se lee en tu navegador y no se envía a ningún lado.</p>
     </section>
 
@@ -326,11 +357,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, label:focus-wit
     </section>
 
     <section>
-      <h2>Lanzamiento: primero web, después celular</h2>
+      <h2>Lanzamiento: solo web por ahora</h2>
       <div class="steps">
-        <div class="step"><span class="when">Etapa 1</span><b>Web instalable</b><span>Se abre en el navegador y se agrega a la pantalla de inicio del celular como una app.</span><span class="cost">Hosting gratis al comienzo</span></div>
-        <div class="step"><span class="when">Etapa 2</span><b>Google Play</b><span>La misma app empaquetada para Android.</span><span class="cost">US$25, pago único</span></div>
-        <div class="step"><span class="when">Etapa 3</span><b>App Store</b><span>Para iPhone. Apple pide un Mac o un servicio de compilación en la nube.</span><span class="cost">US$99 al año</span></div>
+        <div class="step"><span class="when">Ahora</span><b>Aplicación web</b><span>Se abre en el navegador del computador o del celular, y se puede agregar a la pantalla de inicio.</span><span class="cost">Hosting gratis al comienzo</span></div>
+        <div class="step"><span class="when">Más adelante</span><b>Google Play</b><span>La misma app empaquetada para Android.</span><span class="cost">US$25, pago único</span></div>
+        <div class="step"><span class="when">Más adelante</span><b>App Store</b><span>Para iPhone.</span><span class="cost">US$99 al año</span></div>
       </div>
       <p class="note">Si el pago se hace dentro de la app, Apple y Google cobran comisión (15% para desarrolladores pequeños). Cobrar desde la web evita esa comisión.</p>
     </section>
@@ -386,6 +417,7 @@ function seed() {
       fixed: [{ n: 'Plan celular', a: 15000, due: 28, paid: false }, { n: 'Gimnasio', a: 25000, due: 5, paid: true }, { n: 'Streaming', a: 8990, due: 30, paid: false }],
       moves: [{ d: 26, t: 'Almuerzo', c: 'comida', a: 6500, by: 'h' }, { d: 25, t: 'Bencina', c: 'transporte', a: 30000, by: 'h' }, { d: 22, t: 'Cine', c: 'ocio', a: 9800, by: 'h' }, { d: 18, t: 'Farmacia', c: 'salud', a: 12400, by: 'h' }],
       plan: 'personalizado', buckets: [{ n: 'Gustos', p: 30 }, { n: 'Ahorro', p: 50 }, { n: 'Inversión', p: 20 }],
+      prev: { comida: 4200, cuentas: {} },
       goals: [{ n: 'Fondo de emergencia', have: 640000, target: 1500000, by: 'Jun 2027' }, { n: 'Notebook nuevo', have: 210000, target: 700000, by: 'Mar 2027' }],
     },
     pareja: {
@@ -393,6 +425,7 @@ function seed() {
       fixed: [{ n: 'Arriendo', a: 450000, due: 5, paid: true }, { n: 'Luz', a: 42000, due: 28, paid: false }, { n: 'Agua', a: 18000, due: 29, paid: false }, { n: 'Internet', a: 25000, due: 2, paid: true }],
       moves: [{ d: 26, t: 'Supermercado', c: 'super', a: 64300, by: 'd' }, { d: 26, t: 'Sushi viernes', c: 'comida', a: 21800, by: 'h' }, { d: 23, t: 'Feria', c: 'super', a: 18500, by: 'h' }, { d: 20, t: 'Uber al aeropuerto', c: 'transporte', a: 14200, by: 'd' }, { d: 15, t: 'Regalo cumpleaños', c: 'otros', a: 35000, by: 'h' }],
       plan: 'pareja', buckets: TEMPLATES.pareja.map((b) => ({ ...b })),
+      prev: { comida: 16000, cuentas: { Luz: 35000 } },
       goals: [{ n: 'Vacaciones en el sur', have: 980000, target: 1800000, by: 'Feb 2027' }, { n: 'Pie departamento', have: 3200000, target: 12000000, by: 'Dic 2028' }],
     },
     casa: {
@@ -400,6 +433,7 @@ function seed() {
       fixed: [{ n: 'Gastos comunes', a: 85000, due: 10, paid: true }, { n: 'Gas', a: 32000, due: 28, paid: false }, { n: 'Aseo y limpieza', a: 20000, due: 30, paid: false }],
       moves: [{ d: 25, t: 'Supermercado', c: 'super', a: 92000, by: 'm' }, { d: 21, t: 'Ampolletas y pilas', c: 'otros', a: 11900, by: 'h' }, { d: 17, t: 'Gasfiter', c: 'cuentas', a: 45000, by: 'd' }],
       plan: '503020', buckets: TEMPLATES['503020'].map((b) => ({ ...b })),
+      prev: { comida: 0, cuentas: { Gas: 26000 } },
       goals: [{ n: 'Sillón nuevo', have: 150000, target: 450000, by: 'Ene 2027' }],
     },
   };
@@ -412,6 +446,9 @@ let tab = 'inicio';
 let quick = { cat: 'super', by: 'h' };
 let importRows = null; // filas leídas de una cartola, pendientes de revisión
 let importError = '';
+let sub = null; // subvista dentro de "Ahorra": 'super'
+let shopping = [['leche', 2], ['pan', 1], ['huevos', 1], ['arroz', 1], ['pollo', 1], ['tomate', 1], ['papel', 1], ['detergente', 1]].map(([k, q]) => ({ k, q }));
+let challenges = { delivery: { on: true, day: 4 }, redondeo: { on: false, saved: 0 } };
 
 const S = () => spaces[space];
 const name = (id) => S().members.find((m) => m.id === id)?.n || id;
@@ -679,10 +716,111 @@ function monthsTo(label) {
   const [m, y] = label.split(' ');
   return Math.max(1, (Number(y) - 2026) * 12 + M[m] - 10);
 }
-function viewMetas() {
-  const sp = S();
+// ---------- Comparador de supermercados (precios de ejemplo) ----------
+const STORES = [['Acuenta', 0.92], ['Lider', 0.96], ['Tottus', 0.98], ['Unimarc', 1.03], ['Santa Isabel', 1.05], ['Jumbo', 1.09]];
+const PRODUCTS = {
+  leche: ['Leche entera 1 L', 1190], pan: ['Pan marraqueta 1 kg', 2390], huevos: ['Huevos 12 un', 3790], arroz: ['Arroz 1 kg', 1490],
+  fideos: ['Fideos 400 g', 990], aceite: ['Aceite vegetal 1 L', 2690], azucar: ['Azúcar 1 kg', 1290], pollo: ['Pechuga de pollo 1 kg', 5990],
+  carne: ['Carne molida 500 g', 4290], tomate: ['Tomate 1 kg', 1990], palta: ['Palta 1 kg', 4490], papa: ['Papas 2 kg', 2490],
+  cafe: ['Café instantáneo 170 g', 4990], yogurt: ['Yogurt pack 6', 2290], queso: ['Queso laminado 250 g', 2990],
+  papel: ['Papel higiénico 12 rollos', 6490], detergente: ['Detergente líquido 3 L', 8990], lavaloza: ['Lavaloza 750 ml', 1890],
+};
+// Variación fija por producto y tienda (±7%) para que cada súper gane en algunos productos.
+function price(k, si) {
+  let h = 0; for (const ch of k + STORES[si][0]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const noise = ((h % 1000) / 1000 - 0.5) * 0.14;
+  return Math.round((PRODUCTS[k][1] * STORES[si][1] * (1 + noise)) / 10) * 10;
+}
+function compare() {
+  const totals = STORES.map(([n], si) => ({ n, si, total: shopping.reduce((s, it) => s + price(it.k, si) * it.q, 0) })).sort((a, b) => a.total - b.total);
+  const [a, b] = totals;
+  // Dividir la compra entre las dos tiendas más baratas: cada producto donde cuesta menos.
+  const splitTotal = shopping.reduce((s, it) => s + Math.min(price(it.k, a.si), price(it.k, b.si)) * it.q, 0);
+  return { totals, best: a, worst: totals[totals.length - 1], second: b, splitTotal };
+}
+
+function viewSuper() {
+  const r = shopping.length ? compare() : null;
+  const missing = Object.keys(PRODUCTS).filter((k) => !shopping.some((it) => it.k === k)).slice(0, 6);
   return `
-    <div><h2>Metas</h2><p class="sub">Lo que están juntando y cuánto falta.</p></div>
+    <button class="linkbtn" type="button" data-sub="" style="justify-self:start">← Volver a Ahorra</button>
+    <div><h2>¿Dónde sale más barato?</h2><p class="sub">Arma tu lista y compara ${STORES.length} supermercados.</p></div>
+    ${r ? `<section class="card best-box">
+      <span class="field-l">Más barato: ${esc(r.best.n)}</span>
+      <span class="big2 num">${fmt(r.best.total)}</span>
+      <p class="sub">Ahorras <b>${fmt(r.worst.total - r.best.total)}</b> frente a ${esc(r.worst.n)}.${r.splitTotal < r.best.total - 500 ? ` Si divides la compra entre ${esc(r.best.n)} y ${esc(r.second.n)}, pagas ${fmt(r.splitTotal)}.` : ''}</p>
+      <button class="btn sm" type="button" data-buy="${r.best.si}">Registrar compra en ${esc(r.best.n)}</button>
+    </section>
+    <section class="card">
+      <div class="card-h"><h3>Total por supermercado</h3><span>Precios de ejemplo</span></div>
+      ${r.totals.map((t, i) => `<div class="store ${i === 0 ? 'best' : ''}"><b>${esc(t.n)}${i === 0 ? ' <span class="pill ok">Más barato</span>' : ''}</b><span class="amt">${fmt(t.total)}</span><div class="bar"><span style="width:${(t.total / r.worst.total) * 100}%"></span></div></div>`).join('')}
+    </section>` : ''}
+    <section class="card">
+      <div class="card-h"><h3>Mi lista</h3><span>${shopping.reduce((s, it) => s + it.q, 0)} productos</span></div>
+      <form class="add-row" id="add-item">
+        <input class="text-in" id="item-in" list="item-list" placeholder="Agregar producto" aria-label="Agregar producto" autocomplete="off">
+        <datalist id="item-list">${Object.values(PRODUCTS).map(([n]) => `<option value="${esc(n)}">`).join('')}</datalist>
+        <button class="btn sm" type="submit">Agregar</button>
+      </form>
+      ${missing.length ? `<div class="chips">${missing.map((k) => `<button type="button" class="chip" data-add-item="${k}">+ ${esc(PRODUCTS[k][0])}</button>`).join('')}</div>` : ''}
+      <div class="list">${shopping.length ? shopping.map((it, i) => `<div class="li"><span>${esc(PRODUCTS[it.k][0])}</span>
+        <span class="qty"><button type="button" data-qty="${i}" data-d="-1" aria-label="Menos">−</button><span>${it.q}</span><button type="button" data-qty="${i}" data-d="1" aria-label="Más">+</button></span>
+        <button type="button" class="x" data-rm="${i}" aria-label="Quitar ${esc(PRODUCTS[it.k][0])}">×</button></div>`).join('') : '<p class="sub">Tu lista está vacía. Agrega productos para comparar.</p>'}</div>
+    </section>
+    <p class="sub">Los precios de este prototipo son de ejemplo. En la versión real se actualizan con los precios publicados por cada supermercado.</p>`;
+}
+
+// ---------- Recomendaciones ----------
+function insights(sp) {
+  const r = calc(sp), out = [];
+  const comida = sp.moves.filter((m) => m.c === 'comida').reduce((s, m) => s + m.a, 0);
+  const goal = sp.goals[0];
+  if (sp.prev.comida && comida > sp.prev.comida * 1.1) {
+    const pct = Math.round((comida / sp.prev.comida - 1) * 100);
+    out.push({ c: 'comida', t: `Comida fuera: ${pct}% más que en octubre`, d: `Van ${fmt(comida)} este mes.${goal ? ` Si lo bajan a la mitad, "${goal.n}" recibe ${fmt(comida / 2)} más al mes.` : ''}`, a: 'Crear reto', act: 'reto' });
+  }
+  for (const f of sp.fixed) {
+    const before = sp.prev.cuentas[f.n];
+    if (before && f.a > before * 1.1) out.push({ c: 'cuentas', t: `La cuenta de ${f.n.toLowerCase()} subió ${Math.round((f.a / before - 1) * 100)}%`, d: `Este mes ${fmt(f.a)}; el promedio era ${fmt(before)}. Revisa el consumo o si hubo un cobro extra.` });
+  }
+  const subsRe = /netflix|spotify|disney|hbo|prime|youtube|streaming|gimnasio/i;
+  const subs = [...sp.fixed.filter((f) => subsRe.test(f.n)), ...sp.moves.filter((m) => subsRe.test(m.t))];
+  if (subs.length) {
+    const tot = subs.reduce((s, x) => s + x.a, 0);
+    out.push({ c: 'ocio', t: `${subs.length} ${subs.length > 1 ? 'suscripciones' : 'suscripción'}: ${fmt(tot)} al mes`, d: `Son ${fmt(tot * 12)} al año (${subs.map((x) => x.n || x.t).join(', ')}). ¿Las usas todas?` });
+  }
+  const perDay = r.spent / TODAY;
+  const projected = r.surplus - perDay * 30;
+  out.push(projected >= 0
+    ? { c: 'super', t: `A este ritmo terminan el mes con ${fmt(projected)}`, d: `Gastan en promedio ${fmt(perDay)} al día en gastos variables. Lo que sobre puede ir a ${goal ? `"${goal.n}"` : 'una meta'}.` }
+    : { c: 'otros', t: 'A este ritmo el mes no alcanza', d: `Gastan ${fmt(perDay)} al día. Para cerrar en cero, el resto del mes deberían gastar como máximo ${fmt(Math.max(0, r.available / (30 - TODAY)))} al día.` });
+  out.push({ c: 'super', t: 'Compara tu lista del súper', d: 'Con la lista de ejemplo, el súper más barato ahorra ' + fmt(compare().worst.total - compare().best.total) + ' frente al más caro.', a: 'Comparar', act: 'super' });
+  return out;
+}
+
+function viewAhorra() {
+  if (sub === 'super') return viewSuper();
+  const sp = S();
+  const tips = insights(sp);
+  const ch = challenges;
+  return `
+    <div><h2>Ahorra</h2><p class="sub">Recomendaciones según tus gastos de noviembre.</p></div>
+    <button type="button" class="entry" data-sub="super">${ico('super')}<span><b>Comparar supermercados</b><small>Tu lista de compras en ${STORES.length} súper</small></span><span aria-hidden="true">›</span></button>
+    <div class="day">Para ti este mes</div>
+    ${tips.map((t) => `<section class="card tip">${ico(t.c)}<div><b>${esc(t.t)}</b><p>${esc(t.d)}</p>${t.a ? `<button class="btn soft sm act" type="button" data-tip="${t.act}">${t.a}</button>` : ''}</div></section>`).join('')}
+    <div class="day">Retos</div>
+    <section class="card challenge">
+      <div class="top"><b>Semana sin delivery</b>${ch.delivery.on ? `<span class="pill ok">Día ${ch.delivery.day} de 7</span>` : '<span class="pill">No iniciado</span>'}</div>
+      <p>Siete días sin pedir comida a domicilio.</p>
+      ${ch.delivery.on ? `<div class="bar"><span style="width:${(ch.delivery.day / 7) * 100}%"></span></div>` : ''}
+      <button class="btn ${ch.delivery.on ? 'soft' : ''} sm" type="button" data-ch="delivery">${ch.delivery.on ? 'Dejar el reto' : 'Unirme'}</button>
+    </section>
+    <section class="card challenge">
+      <div class="top"><b>Redondeo a la luca</b>${ch.redondeo.on ? `<span class="pill ok">${fmt(ch.redondeo.saved)} ahorrados</span>` : '<span class="pill">No iniciado</span>'}</div>
+      <p>Cada gasto se redondea a los mil pesos y la diferencia va a ${sp.goals[0] ? `"${esc(sp.goals[0].n)}"` : 'tu meta'}.</p>
+      <button class="btn ${ch.redondeo.on ? 'soft' : ''} sm" type="button" data-ch="redondeo">${ch.redondeo.on ? 'Desactivar' : 'Activar'}</button>
+    </section>
+    <div class="day">Metas</div>
     ${sp.goals.map((g, i) => { const pct = Math.min(100, (g.have / g.target) * 100); const monthly = Math.max(0, (g.target - g.have) / monthsTo(g.by)); return `<section class="card goal">
       <div class="top"><b>${esc(g.n)}</b><span class="pill ${pct >= 100 ? 'ok' : ''}">${Math.round(pct)}%</span></div>
       <div class="bar"><span style="width:${pct}%"></span></div>
@@ -692,7 +830,7 @@ function viewMetas() {
     </section>`; }).join('')}`;
 }
 
-const VIEWS = { inicio: viewInicio, movs: viewMovs, plan: viewPlan, metas: viewMetas, importar: viewImport };
+const VIEWS = { inicio: viewInicio, movs: viewMovs, plan: viewPlan, ahorra: viewAhorra, importar: viewImport };
 
 function renderSpaces() {
   const box = $('#spaces');
@@ -709,7 +847,7 @@ function render() {
   });
   $('#screen').innerHTML = VIEWS[tab]();
 }
-function go(t) { tab = t; render(); $('#screen').scrollTop = 0; }
+function go(t) { tab = t; sub = null; render(); $('#screen').scrollTop = 0; }
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -758,6 +896,30 @@ $('#screen').addEventListener('click', (e) => {
   if (f) { const x = sp.fixed[f.dataset.fixed]; x.paid = !x.paid; render(); toast(x.paid ? `${x.n} marcado como pagado` : `${x.n} pendiente`); return; }
   const t = e.target.closest('[data-tpl]');
   if (t) { sp.plan = t.dataset.tpl; if (TEMPLATES[sp.plan]) sp.buckets = TEMPLATES[sp.plan].map((b) => ({ ...b })); render(); return; }
+  const sb = e.target.closest('[data-sub]');
+  if (sb) { sub = sb.dataset.sub || null; render(); $('#screen').scrollTop = 0; return; }
+  const tip = e.target.closest('[data-tip]');
+  if (tip) { if (tip.dataset.tip === 'super') sub = 'super'; else { challenges.delivery = { on: true, day: 0 }; toast('Reto "Semana sin delivery" iniciado'); } render(); $('#screen').scrollTop = 0; return; }
+  const chb = e.target.closest('[data-ch]');
+  if (chb) {
+    const k = chb.dataset.ch, c = challenges[k];
+    c.on = !c.on;
+    if (k === 'redondeo' && c.on) c.saved = sp.moves.reduce((s, m) => s + (Math.ceil(m.a / 1000) * 1000 - m.a), 0);
+    if (k === 'delivery' && c.on) c.day = 0;
+    render(); toast(c.on ? 'Reto activado' : 'Reto desactivado'); return;
+  }
+  const addI = e.target.closest('[data-add-item]');
+  if (addI) { shopping.push({ k: addI.dataset.addItem, q: 1 }); render(); return; }
+  const qb = e.target.closest('[data-qty]');
+  if (qb) { const it = shopping[qb.dataset.qty]; it.q = Math.max(1, it.q + Number(qb.dataset.d)); render(); return; }
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { shopping.splice(Number(rm.dataset.rm), 1); render(); return; }
+  const buy = e.target.closest('[data-buy]');
+  if (buy) {
+    const si = Number(buy.dataset.buy), total = shopping.reduce((s, it) => s + price(it.k, si) * it.q, 0);
+    sp.moves.unshift({ d: TODAY, t: `Compra en ${STORES[si][0]}`, c: 'super', a: total, by: sp.members[0].id });
+    toast(`Compra de ${fmt(total)} registrada`); return;
+  }
   const g = e.target.closest('[data-goal]');
   if (g) { sp.goals[g.dataset.goal].have += 50000; render(); toast('Aporte registrado'); return; }
   if (e.target.closest('[data-settle]')) { sp.transfers = (sp.transfers || []).concat(settle(calc(sp).bal)); render(); toast('Deuda saldada. Quedaron a mano.'); return; }
@@ -781,6 +943,17 @@ $('#screen').addEventListener('change', (e) => {
   if (on) { importRows[on.dataset.impOn].on = on.checked; render(); return; }
   const cat = e.target.closest('[data-imp-cat]');
   if (cat) { const r = importRows[cat.dataset.impCat]; r.c = cat.value; r.guessed = true; render(); }
+});
+$('#screen').addEventListener('submit', (e) => {
+  if (e.target.id !== 'add-item') return;
+  e.preventDefault();
+  const v = $('#item-in').value.trim().toLowerCase();
+  if (!v) return;
+  const k = Object.keys(PRODUCTS).find((key) => PRODUCTS[key][0].toLowerCase() === v) || Object.keys(PRODUCTS).find((key) => PRODUCTS[key][0].toLowerCase().includes(v));
+  if (!k) { toast('Ese producto aún no está en el catálogo'); return; }
+  const have = shopping.find((it) => it.k === k);
+  if (have) have.q += 1; else shopping.push({ k, q: 1 });
+  render(); $('#item-in')?.focus({ preventScroll: true });
 });
 $('#screen').addEventListener('input', (e) => {
   const r = e.target.closest('[data-bucket]'); if (!r) return;
