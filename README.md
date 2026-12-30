@@ -23,7 +23,7 @@ Cada versión se desarrolla en su propia rama (`luka-v0.4`, `luka-v0.5`, …) y 
 
 ## Configurar Supabase (una vez)
 
-1. En el panel de Supabase, abre **SQL Editor**, pega el contenido de `supabase/migrations/0001_init.sql` y ejecútalo.
+1. En el panel de Supabase, abre **SQL Editor**, pega el contenido de `supabase/instalar.sql` y ejecútalo. Se puede correr más de una vez: borra lo que exista de Luka y lo crea de nuevo.
 2. En **Authentication → URL Configuration**, pon la dirección de la app publicada en **Site URL** y agrégala en **Redirect URLs**. Así el enlace del correo de confirmación vuelve a la app.
 
 La URL del proyecto y la clave publicable están en `src/sync/cloud.ts` (son públicas por diseño) y se pueden cambiar con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
